@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./Home.css";
 import { FilmeCard } from "../components/FilmeCard";
 
@@ -59,10 +60,31 @@ const filmes = [
 ];
 
 export const Home = () => {
+
+  const [search, setSearch] = useState("");
+
+  const filteredFilmes = filmes.filter((filme) => {
+
+    const matchesSearch = filme.titulo.toLowerCase().includes(search.toLowerCase()) || (filme.descricao && filme.descricao.toLowerCase().includes(search.toLocaleLowerCase()));
+
+    return matchesSearch;
+  });
+
   return (
     <div className="container">
       <div className="page-header catalog-header">
         <h2 className="catalog-title">Nosso Catálogo</h2>
+
+        <div className="catalog-filters">
+          <div className="filter-search">
+            <input type="text" 
+            className="form-control"
+            placeholder="Pesquisar filmes por titulo ou descrição..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        </div>
       </div>
 
       {/* <div className="movie-grid">
@@ -80,9 +102,9 @@ export const Home = () => {
 
       <p>{filmes.length} {filmes.length === 1 ? "filme" : "filmes"} em cartaz</p>
 
-      {filmes.length > 0 ? (
+      {filteredFilmes.length > 0 ? (
         <div className="movie-grid">
-          {filmes.map((filme) => (
+          {filteredFilmes.map((filme) => (
             <FilmeCard
               key={filme.id}
               titulo={filme.titulo}
