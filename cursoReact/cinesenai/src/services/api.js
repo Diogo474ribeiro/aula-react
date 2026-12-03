@@ -1,0 +1,177 @@
+
+// Arquivo que contem as rotas para se comunicar com o backend
+
+// Token para Login
+const getAuthHeaders = () => {
+    const token = localStorage.getItem('token');
+    return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const request = async (url, options = {}) => {
+    const headers = {
+        ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+        ...getAuthHeaders(),
+        ...options.headers,
+    };
+
+    const response = await fetch(url, { ...options, headers });
+
+    if (response.status === 401 || response.status === 403) {
+        if (localStorage.getItem('token')) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.dispatchEvent(new Event('auth-change'));
+        }
+    }
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+            errorData.mensagem || errorData.message || `Erro na requisição (Status: ${response.status})`
+        );
+    }
+
+    const texto = await response.text();
+    return texto ? JSON.parse(texto) : null;
+};
+
+export const api = {
+    auth: {
+        login: (email, senha) =>
+            request('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) }),
+        cadastro: (nome, email, senha) =>
+            request('/api/auth/cadastro', { method: 'POST', body: JSON.stringify({ nome, email, senha }) }),
+    },
+
+    filmes: {
+        listar: () => request('/api/filmes'),
+        buscarPorId: (id) => request(`/api/filmes/${id}`),
+        criar: (filme) => request('/api/filmes', { method: 'POST', body: JSON.stringify(filme) }),
+        atualizar: (id, filme) =>
+            request(`/api/filmes/${id}`, { method: 'PUT', body: JSON.stringify(filme) }),
+        deletar: (id) => request(`/api/filmes/${id}`, { method: 'DELETE' }),
+        uploadImagem: (id, arquivo) => {
+            const formData = new FormData();
+            formData.append('imagem', arquivo);
+            return request(`/api/filmes/${id}/imagem`, { method: 'POST', body: formData });
+        },
+        removerImagem: (id) => request(`/api/filmes/${id}/imagem`, { method: 'DELETE' }),
+    },
+
+    salas: {
+        listar: () => request('/api/salas'),
+        buscarPorId: (id) => request(`/api/salas/${id}`),
+        criar: (sala) => request('/api/salas', { method: 'POST', body: JSON.stringify(sala) }),
+        deletar: (id) => request(`/api/salas/${id}`, { method: 'DELETE' }),
+    },
+
+    sessoes: {
+        // listar por filme e listar por data                   QUERY PARAMETERS
+        //                /api/sessoes?data=${data}
+        listarPorFilme: (filmeId) => request(`/api/sessoes?filmeId=${filmeId}`),
+        listarPorData: (data) => request(`/api/sessoes?data=${data}`),
+        listarAssentos: (id) => request(`/api/sessoes/${id}/assentos`),
+        // buscarPOrId, criar e deletar
+
+        buscarPorId: (id) => request(`/api/sessoes/${id}`),
+        criar: (sessoes) => request('/api/sessoes', { method: 'POST', body: JSON.stringify(sessoes) }),
+        deletar: (id) => request(`/api/salas/${id}`, { method: 'DELETE' }),
+    },
+
+    //avaliacoes
+    //listar - `/api/filmes/${filmeId}/avaliacoes`
+    //criar - `/api/filmes/${filmeId}/avaliacoes`
+    avaliacoes: {
+        listar: (filmeId) => request(`/api/filmes/${filmeId}/avaliacoes`),
+         criar: (filmeId, avaliacao) => request(`/api/filmes/${filmeId}/avaliacoes`, { method: 'POST', body: JSON.stringify(avaliacoes)}),
+    },
+
+    //admin
+    //listarReservas - '/api/admin/reservas'
+    //gerarRelatorio - '/api/admin/relatorios'
+    //promoverUsuario (PATCH) - `/api/admin/usuarios/${id}/promover`
+    admin: {
+        listarReservas: () => request('/api/admin/reservas'),
+        gerarRelatorio: () => request('/api/admin/relatorios'),
+        promoverUsuario: (id) => request(`/api/admin/usuarios/${id}/promover`,
+            { method: 'PATCH'}
+        )
+    },
+
+    reservas: {
+        listarMinhas: () => request("/api/reservas/minhas"),
+        cancelar: (id) => request(`/api/reservas/${id}`,
+            { method: "DELETE"}
+        ),
+        criar: (sessoes, assentoIds) =>
+            request('/api/reservas',
+                {
+                    method:"POST",
+                    body: JSON.stringify({ sessaoId, assentoIds })
+                }
+            )
+    }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// request - Quem chama o backend
+
+// 1. endpoint '/api/sessoes' - Caminho
+
+// 2. Método - GET, POST, PUT e DELETE
+// GET* - Listar Algo (Lista de Usuários, Lista de Filmes)
+
+// POST - Enviar Algo (Cadastro)
+
+// PUT - Alterar Algo
+// PATCH - Alterar Algo
+
+// DELETE - Apagar Algo
+
+// 3. Corpo - Dados que você envia para o backend
+
+
+
+
+
+
+
+
+
+
+//method, 
