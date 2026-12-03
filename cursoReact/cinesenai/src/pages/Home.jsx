@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Home.css";
 import { FilmeCard } from "../components/FilmeCard";
+import { api } from "../services/api";
 
 const GENERO_LABELS = {
   ACAO: "Ação",
@@ -19,82 +20,52 @@ const GENERO_LABELS = {
   MUSICAL: "Musical",
 };
 
-const filmes = [
-  {
-    id: 1,
-    titulo: "Duna: Parte Dois",
-    genero: "FICCAO_CIENTIFICA",
-    duracaoMinutos: 166,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
-    descricao: "Paul Atreides une-se aos Fremen em busca de vingança.",
-  },
-  {
-    id: 2,
-    titulo: "Divertida Mente 2",
-    genero: "ANIMACAO",
-    duracaoMinutos: 96,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/vpnVM9B6NMmQpWeZvzLvDESb2QY.jpg",
-    descricao: "Riley entra na adolescência e novas emoções chegam.",
-  },
-  {
-    id: 3,
-    titulo: "Oppenheimer",
-    genero: "DRAMA",
-    duracaoMinutos: 180,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/8Gxv8gSFCU0XGDykEGv7zR1n2ua.jpg",
-    descricao: "A história do pai da bomba atômica.",
-  },
-  {
-    id: 4,
-    titulo: "Interestelar",
-    genero: "FICCAO_CIENTIFICA",
-    duracaoMinutos: 169,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
-    descricao:
-      "Exploradores viajam através de um buraco de minhoca para salvar a humanidade.",
-  },
-  {
-    id: 5,
-    titulo: "Coringa",
-    genero: "DRAMA",
-    duracaoMinutos: 122,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
-    descricao:
-      "Isolado e intimidado pela sociedade, Arthur Fleck inicia uma lenta descida à loucura e se transforma no criminoso Coringa.",
-  },
-  {
-    id: 6,
-    titulo: "A Nova Onda do Imperador",
-    genero: "ANIMACAO",
-    duracaoMinutos: 78,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/iN4nsXWzASSjYUIHUkwSJQ6b2UW.jpg",
-    descricao:
-      "Transformado em lhama por sua ex-conselheira Yzma, o arrogante imperador Kuzco precisa da ajuda de um camponês bondoso para recuperar seu trono.",
-  },
-  {
-    id: 7,
-    titulo: "O Espetacular Homem-Aranha",
-    genero: "ACAO",
-    duracaoMinutos: 136,
-    urlPoster:
-      "https://image.tmdb.org/t/p/w500/fSbqPbqXa7ePo8bcnZYN9AHv6zA.jpg",
-    descricao:
-      "Ao investigar o passado de seus pais, Peter Parker ganha habilidades extraordinárias e precisa enfrentar o perigoso Lagarto.",
-  },
-];
 
 export const Home = () => {
+
+  // 3 variaveis no estado
+  // Nome, Funcao para Alterar, Valor Inicial
+  const [filmes, setFilmes] = useState([]);
+
+  const carregarFilmes = async () => {
+    setLoading(true);
+    setErro('');
+ 
+    // Try (Tentar) / Catch (Pegar)
+    try {
+
+      const data = await api.filmes.listar();
+      setFilmes(data)
+      
+    }
+    catch (err) {
+      setErro('Erro ao carregar catálogo de filmes.')
+    }
+    // Executa no caso try e no caso catch
+    finally {
+      setLoading(false)
+    }
+  };
+
+  // ao carregar a pagina carregue os filmes
+  //funçãp (diz o que fazer)
+  //array de dependencias
+  useEffect(
+    () => {carregarFilmes()},
+    []
+  );
+
+  //loading, erro
+  const [loading, setLoading] = useState(true);
+  const [erro, setErro] = useState('');
+
+
 
   const [search, setSearch] = useState("");
   const [selectedGenre, setselectedGenre] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
+  console.log(filmes)
   const featuredMovies = filmes.slice(0, 5);
   const featuredMovie = featuredMovies[activeIndex]
 
@@ -247,3 +218,5 @@ export const Home = () => {
     </div>
   );
 };
+
+// try catch, async, toLowerCase
