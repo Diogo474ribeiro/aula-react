@@ -1,6 +1,18 @@
 import "./Navbar.css";
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
 
 export const Navbar = () => {
+  
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const sair = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <nav className="navbar glass">
       <div className="navbar-container">
@@ -19,10 +31,22 @@ export const Navbar = () => {
         <div className="navbar-links">
             <a href="/" className="nav-link active">catálogo</a>
             <a href="/sessoes" className="nav-link">sessões</a>
+                      {user && <NavLink to="/minhas-reservas" className="nav-link">Minhas Reservas</NavLink>}
+          {user && user.cargo === 'ADMIN' && <NavLink to="/admin" className="nav-link">Painel Admin</NavLink>}
         </div>
 
-        <div className="navbar-auth">
-          <a href="/login" className="navbar-login-btn">Entrar</a>
+                <div className="navbar-auth">
+          {user ? (
+            <div className="navbar-user-info">
+              <div className="navbar-user-badge">
+                <span className="navbar-user-name">{user.nome}</span>
+                <span className="navbar-user-role">{user.cargo}</span>
+              </div>
+              <button onClick={sair} className="navbar-logout-btn">Sair</button>
+            </div>
+          ) : (
+            <Link to="/login" className="navbar-login-btn">Entrar</Link>
+          )}
         </div>
 
       </div>

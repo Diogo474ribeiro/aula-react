@@ -103,7 +103,7 @@ export const api = {
         cancelar: (id) => request(`/api/reservas/${id}`,
             { method: "DELETE"}
         ),
-        criar: (sessoes, assentoIds) =>
+        criar: (sessaoId, assentoIds) =>
             request('/api/reservas',
                 {
                     method:"POST",
