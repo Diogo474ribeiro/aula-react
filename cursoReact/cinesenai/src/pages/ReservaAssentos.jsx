@@ -9,9 +9,12 @@ export const ReservaAssentos = () => {
   const { sessaoId } = useParams();
   const navigate = useNavigate();
 
+  // useState - criando uma variavel no react
   const [sessao, setSessao] = useState(null);
   const [assentos, setAssentos] = useState([]);
 
+  // funçâo que carrega a sessâo no react
+  //assincrona - realiza açôes  que podem demorar (async/await)
   const carregar = async () => {
     try {
       setSessao(await api.sessoes.buscarPorId(sessaoId));
@@ -21,6 +24,9 @@ export const ReservaAssentos = () => {
     }
   };
 
+  //useEffect - realiza uma açâo quando o site abre
+  //quando o site abrir carregue
+  //tambem carregue se o sessaoId mudar
   useEffect(() => {
     carregar();
   }, [sessaoId]);
